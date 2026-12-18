@@ -1,0 +1,6 @@
+{
+  "name": "OpenHost",
+  "description": "Your Android. Your Server. No Limits. Local web server, PHP runtime integration, Wi-Fi file transfer, File Drop, SQLite & MySQL/MariaDB client, offline code editor, and HTTP request inspector.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

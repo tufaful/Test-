@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <!-- Exclude server workspace, incoming drops, request inspector history, and hashed credentials from cloud backup -->
+        <exclude domain="database" path="openhost_meta.db" />
+        <exclude domain="file" path="openhost/transfer/" />
+        <exclude domain="file" path="openhost/file_drop/" />
+        <exclude domain="file" path="openhost/runtime/" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="openhost/runtime/" />
+    </device-transfer>
+</data-extraction-rules>

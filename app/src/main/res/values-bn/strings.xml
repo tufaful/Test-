@@ -1,0 +1,191 @@
+<resources>
+    <string name="app_name">OpenHost</string>
+    <string name="tagline">আপনার অ্যান্ড্রয়েড। আপনার সার্ভার। কোনো সীমা নেই।</string>
+
+    <!-- Navigation -->
+    <string name="nav_server">সার্ভার</string>
+    <string name="nav_sites">সাইট</string>
+    <string name="nav_code">কোড</string>
+    <string name="nav_data">ডেটা</string>
+    <string name="nav_inspect">ইন্সপেক্ট</string>
+    <string name="nav_settings">সেটিংস</string>
+
+    <!-- Server / Dashboard -->
+    <string name="status_online">সার্ভার চালু আছে</string>
+    <string name="status_offline">সার্ভার বন্ধ</string>
+    <string name="action_start">সার্ভার চালু করুন</string>
+    <string name="action_stop">বন্ধ করুন</string>
+    <string name="action_copy">কপি</string>
+    <string name="action_copied">ক্লিপবোর্ডে কপি হয়েছে</string>
+    <string name="action_open_browser">খুলুন</string>
+    <string name="action_qr">QR কোড</string>
+    <string name="action_save">সংরক্ষণ</string>
+    <string name="action_cancel">বাতিল</string>
+    <string name="action_delete">মুছুন</string>
+    <string name="action_add">যোগ করুন</string>
+    <string name="action_close">বন্ধ করুন</string>
+    <string name="action_run_php">PHP চালান</string>
+    <string name="action_clear">মুছে ফেলুন</string>
+    <string name="mode_localhost">শুধু Localhost</string>
+    <string name="mode_lan">LAN / Wi-Fi</string>
+    <string name="uptime_label">চলমান সময়</string>
+    <string name="active_sites_label">সক্রিয় সাইট</string>
+    <string name="live_logs_title">লাইভ অ্যাক্সেস লগ</string>
+    <string name="no_logs_yet">এখনো কোনো HTTP রিকোয়েস্ট আসেনি। সার্ভার চালু করে URL খুলুন।</string>
+    <string name="quick_tools_title">দ্রুত টুলস</string>
+    <string name="php_runtime_ready">PHP %1$s প্রস্তুত</string>
+    <string name="php_runtime_missing">PHP 8.4 বাইনারি সংযুক্ত নয়</string>
+    <string name="php_runtime_missing_desc">HTML, CSS, JS, SQLite, File Transfer, File Drop এবং MySQL ক্লায়েন্ট সরাসরি চলে। PHP 8.4 চালাতে NDK r27+ দিয়ে native/php-build/build_php_android.sh রান করুন।</string>
+    <string name="starter_projects_title">স্টার্টার প্রজেক্ট</string>
+    <string name="starter_json_api">JSON REST API</string>
+    <string name="starter_guestbook">SQLite Guestbook</string>
+
+    <!-- Foreground Notification -->
+    <string name="notification_channel_name">OpenHost সার্ভার</string>
+    <string name="notification_channel_desc">চলমান লোকাল সার্ভারের অবস্থা এবং বন্ধ করার বোতাম দেখায়</string>
+    <string name="notification_title">OpenHost সার্ভার চালু</string>
+    <string name="notification_starting">সার্ভার চালু হচ্ছে…</string>
+    <string name="notification_timeout_title">অ্যান্ড্রয়েড সার্ভার বিরতি দিয়েছে</string>
+    <string name="notification_timeout_desc">অ্যান্ড্রয়েড ১৫+ ব্যাকগ্রাউন্ড dataSync সেশন ২৪ ঘণ্টায় ৬ ঘণ্টা পর্যন্ত সীমাবদ্ধ করে। পুনরায় চালু করতে OpenHost খুলুন।</string>
+
+    <!-- Sites, Wi-Fi Transfer & File Drop -->
+    <string name="tab_websites">ওয়েবসাইট</string>
+    <string name="tab_transfer">Wi-Fi ট্রান্সফার</string>
+    <string name="tab_file_drop">File Drop</string>
+    <string name="add_site_title">নতুন ওয়েবসাইট</string>
+    <string name="edit_site_title">ওয়েবসাইট সম্পাদনা</string>
+    <string name="site_name">সাইটের নাম</string>
+    <string name="site_port">পোর্ট (1024–65535)</string>
+    <string name="site_import_folder">ফোল্ডার ইম্পোর্ট (SAF)</string>
+    <string name="opt_spa_fallback">SPA ফলব্যাক</string>
+    <string name="opt_dir_listing">ডিরেক্টরি লিস্টিং</string>
+    <string name="opt_cors">CORS হেডার</string>
+    <string name="opt_gzip">GZIP কম্প্রেশন</string>
+    <string name="opt_live_reload">লাইভ রিলোড</string>
+    <string name="opt_basic_auth">পাসওয়ার্ড সুরক্ষা</string>
+    <string name="opt_username">ইউজারনেম</string>
+    <string name="opt_password">পাসওয়ার্ড</string>
+    <string name="transfer_title">Wi-Fi ফাইল ট্রান্সফার</string>
+    <string name="transfer_desc">একই Wi-Fi নেটওয়ার্কের যেকোনো PC বা ব্রাউজারের সাথে নির্বাচিত ফাইল শেয়ার করুন।</string>
+    <string name="transfer_pin_label">সেশন PIN (ঐচ্ছিক)</string>
+    <string name="transfer_set_pin">PIN সংরক্ষণ</string>
+    <string name="transfer_clear_pin">PIN মুছুন</string>
+    <string name="transfer_temp_1h">১ ঘণ্টা পর মেয়াদ শেষ</string>
+    <string name="transfer_start">ট্রান্সফার চালু করুন</string>
+    <string name="transfer_stop">ট্রান্সফার বন্ধ করুন</string>
+    <string name="file_drop_title">File Drop ইনবক্স</string>
+    <string name="file_drop_desc">আশেপাশের ব্রাউজার থেকে সরাসরি এই ডিভাইসের ফোল্ডারে ফাইল পাঠান।</string>
+    <string name="file_drop_start">File Drop চালু করুন</string>
+    <string name="file_drop_stop">File Drop বন্ধ করুন</string>
+    <string name="file_drop_empty">এখনো কোনো ফাইল আসেনি।</string>
+
+    <!-- Code Editor -->
+    <string name="editor_find">খুঁজুন</string>
+    <string name="editor_replace">প্রতিস্থাপন</string>
+    <string name="editor_history">ইতিহাস</string>
+    <string name="editor_saved">সংরক্ষিত ও ভার্সন স্ন্যাপশট তৈরি হয়েছে</string>
+    <string name="editor_output">PHP আউটপুট</string>
+    <string name="editor_new_file">নতুন ফাইল</string>
+    <string name="editor_restore">পুনরুদ্ধার</string>
+    <string name="editor_no_history">এই ফাইলের কোনো পূর্ববর্তী ভার্সন নেই।</string>
+    <string name="editor_page_label">পৃষ্ঠা %1$d / %2$d</string>
+
+    <!-- Database -->
+    <string name="db_sqlite">SQLite</string>
+    <string name="db_mysql">MySQL / MariaDB</string>
+    <string name="db_create">ডেটাবেস তৈরি করুন</string>
+    <string name="db_name_hint">database.sqlite</string>
+    <string name="db_run_sql">SQL চালান</string>
+    <string name="db_export_sql">SQL এক্সপোর্ট</string>
+    <string name="db_import_sql">SQL ইম্পোর্ট</string>
+    <string name="db_tables">টেবিল</string>
+    <string name="db_rows">সারি</string>
+    <string name="db_add_row">সারি যোগ করুন</string>
+    <string name="mysql_client_note">বাহ্যিক MySQL বা MariaDB সার্ভারে শুধু ক্লায়েন্ট সংযোগ।</string>
+    <string name="mysql_host">হোস্ট</string>
+    <string name="mysql_port">পোর্ট</string>
+    <string name="mysql_database">ডেটাবেস</string>
+    <string name="mysql_user">ইউজারনেম</string>
+    <string name="mysql_pass">পাসওয়ার্ড (শুধু এই সেশন)</string>
+    <string name="mysql_tls">TLS ব্যবহার করুন</string>
+    <string name="mysql_test">সংযোগ পরীক্ষা করুন</string>
+
+    <!-- Request Inspector -->
+    <string name="inspect_empty">এখনো কোনো রিকোয়েস্ট ক্যাপচার হয়নি। সংবেদনশীল তথ্য গোপন রেখে এখানে দেখা যাবে।</string>
+    <string name="inspect_copy_curl">cURL কপি</string>
+    <string name="inspect_headers">হেডার (সুরক্ষিত)</string>
+    <string name="inspect_body">বডি প্রিভিউ</string>
+    <string name="inspect_search">পাথ বা মেথড দিয়ে খুঁজুন…</string>
+
+    <!-- Settings -->
+    <string name="settings_language">ভাষা</string>
+    <string name="settings_theme">থিম</string>
+    <string name="settings_theme_dark">ডার্ক</string>
+    <string name="settings_theme_light">লাইট</string>
+    <string name="settings_theme_system">সিস্টেম</string>
+    <string name="settings_battery_title">ব্যাকগ্রাউন্ড নির্ভরযোগ্যতা</string>
+    <string name="settings_battery_desc">ব্যাটারি সেভার ব্যাকগ্রাউন্ড সার্ভার বন্ধ করতে পারে। অ্যান্ড্রয়েড ১৫+ এ ব্যাকগ্রাউন্ড dataSync সেশন ২৪ ঘণ্টায় ৬ ঘণ্টা পর স্বয়ংক্রিয়ভাবে বন্ধ হয়; অ্যাপ আবার খুললে সময় রিসেট হয়।</string>
+    <string name="settings_battery_btn">ব্যাটারি সেটিংস খুলুন</string>
+    <string name="settings_security_title">নিরাপত্তা ও গোপনীয়তা</string>
+    <string name="settings_security_desc">ডিফল্টভাবে শুধু Localhost · PBKDF2-HMAC-SHA256 হ্যাশড PIN ও পাসওয়ার্ড · পাথ ট্রাভার্সাল সুরক্ষা · কোনো বিজ্ঞাপন বা ট্র্যাকিং নেই।</string>
+    <string name="settings_license_title">ওপেন সোর্স ও লাইসেন্স</string>
+    <string name="settings_license_desc">OpenHost 1.0.0 · GNU GPL-3.0-or-later · বিজ্ঞাপন ও সাবস্ক্রিপশন ছাড়াই সকল ফিচার উন্মুক্ত।</string>
+
+    <!-- Additional Complete Feature Strings -->
+    <string name="action_refresh">রিফ্রেশ</string>
+    <string name="action_back">ফিরে যান</string>
+    <string name="action_edit">সম্পাদনা</string>
+    <string name="action_share">শেয়ার</string>
+    <string name="action_export_file">ফাইল সংরক্ষণ</string>
+    <string name="action_prev">পূর্ববর্তী</string>
+    <string name="action_next">পরবর্তী</string>
+    <string name="action_undo">পূর্বাবস্থা</string>
+    <string name="action_redo">পুনরায়</string>
+    <string name="action_clear_all">সব মুছুন</string>
+    <string name="opt_custom_404">কাস্টম 404 পৃষ্ঠা</string>
+    <string name="opt_cache_seconds">Cache-Control (সেকেন্ড)</string>
+    <string name="opt_site_active">সাইট সক্রিয়</string>
+    <string name="opt_site_lan">LAN অ্যাক্সেস অনুমতি</string>
+    <string name="site_folder_selected">ফোল্ডার নির্বাচিত</string>
+    <string name="site_protected">সুরক্ষিত</string>
+    <string name="transfer_port_label">পোর্ট</string>
+    <string name="transfer_expiry_label">সেশন মেয়াদ</string>
+    <string name="transfer_expiry_off">বন্ধ</string>
+    <string name="transfer_shared_files">শেয়ার করা ফাইল (%1$d)</string>
+    <string name="transfer_no_files">এখনো কোনো শেয়ার করা ফাইল নেই। ফোল্ডার ইম্পোর্ট বা ব্রাউজার থেকে আপলোড করুন।</string>
+    <string name="file_drop_details">ফাইলের বিবরণ</string>
+    <string name="file_drop_save_to">ডিভাইসে সংরক্ষণ</string>
+    <string name="file_drop_sender">প্রেরকের IP</string>
+    <string name="file_drop_mime">MIME ধরন</string>
+    <string name="file_drop_size">আকার</string>
+    <string name="file_drop_sha256">SHA-256</string>
+    <string name="editor_native_fallback">নেটিভ এডিটর চলছে (WebView রেন্ডারার রিসেট হয়েছে)।</string>
+    <string name="editor_retry_web">ওয়েব এডিটর পুনরায় চেষ্টা</string>
+    <string name="editor_readonly_large">বড় ফাইল পঠন-যোগ্য পৃষ্ঠা আকারে খোলা হয়েছে।</string>
+    <string name="editor_encoding">এনকোডিং</string>
+    <string name="editor_delete_file">ফাইল মুছুন</string>
+    <string name="editor_delete_confirm">ওয়ার্কস্পেস থেকে %1$s মুছে ফেলবেন?</string>
+    <string name="editor_target_folder">ফোল্ডার</string>
+    <string name="editor_save_note">ভার্সন নোট (ঐচ্ছিক)</string>
+    <string name="db_delete">ডেটাবেস মুছুন</string>
+    <string name="db_delete_confirm">%1$s স্থায়ীভাবে মুছে ফেলবেন?</string>
+    <string name="db_edit_row">সারি সম্পাদনা</string>
+    <string name="db_schema">স্কিমা</string>
+    <string name="db_console_label">SQL কনসোল</string>
+    <string name="db_import_paste">SQL স্ক্রিপ্ট পেস্ট করুন</string>
+    <string name="db_import_file">.sql ফাইল ইম্পোর্ট করুন</string>
+    <string name="db_export_share">SQL ডাম্প শেয়ার</string>
+    <string name="db_export_file">.sql ফাইল সংরক্ষণ</string>
+    <string name="db_rows_page">সারি %1$d–%2$d (মোট %3$d)</string>
+    <string name="mysql_delete_profile">প্রোফাইল মুছুন</string>
+    <string name="inspect_query">কোয়েরি স্ট্রিং (সুরক্ষিত)</string>
+    <string name="inspect_content_type">Content-Type</string>
+    <string name="inspect_export_all">সব এক্সপোর্ট</string>
+    <string name="inspect_filter_all">সব</string>
+    <string name="diagnostics_title">সার্ভার ডায়াগনস্টিকস</string>
+    <string name="diagnostics_local_ip">লোকাল IP</string>
+    <string name="diagnostics_workspace_size">ওয়ার্কস্পেস আকার</string>
+    <string name="diagnostics_android_api">অ্যান্ড্রয়েড API</string>
+    <string name="diagnostics_active_ports">সক্রিয় পোর্ট</string>
+    <string name="dashboard_sites_status">সাইটের অবস্থা</string>
+</resources>

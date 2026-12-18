@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="database" path="openhost_meta.db" />
+    <exclude domain="file" path="openhost/transfer/" />
+    <exclude domain="file" path="openhost/file_drop/" />
+    <exclude domain="file" path="openhost/runtime/" />
+</full-backup-content>

@@ -1,0 +1,30 @@
+# Feature Matrix — OpenHost
+
+Independently implemented from publicly documented HostPilot feature categories (`com.cosmovex.hostpilot`, CosmoVex).
+All statuses strictly reflect verified source files and actual test results in this repository (`15/15` JVM/Robolectric unit tests pass; native PHP 8.4 compilation and real-device tests are **not complete**).
+
+| ID | Feature | Ref Tier | Status | Verified Source Files | Tests | Evidence |
+|---|---|---|---|---|---|---|
+| PHP-001 | PHP 8.4 Runtime Integration & Detector | Free | Implemented (JVM Tested) | `runtime/php/PhpRuntimeManager.kt` | `PhpRuntimeTest`, `HttpServerTest` | Separate CLI/CGI binary detection, missing-extension check, manifest check, and honest `NotBundled` status verified on JVM; real binary detection awaits NDK build |
+| PHP-002 | Offline PHP CLI & CGI Execution Layer | Free | Implemented (JVM Tested; Binary Blocked) | `runtime/php/PhpRuntimeManager.kt` | `PhpRuntimeTest`, `HttpServerTest` | Real `ProcessBuilder` with hardened `php.ini`, multi-dir `open_basedir`, timeout, stdin piping, `PhpCgiResponseParser`, active process cleanup (`shutdownAll()`); verified honest `exitCode=127` / HTTP `503` without binaries |
+| PHP-003 | Starter Projects (JSON REST API & SQLite Guestbook) | Free | Tested (Generation Only) | `runtime/php/PhpRuntimeManager.kt` (`StarterTemplates`) | `HttpServerTest` | Unit tests verified generated PHP/HTML template files; actual PHP execution awaits native binaries |
+| PHP-004 | Prebuilt PHP 8.4.29 Native Binaries (`arm64-v8a` priority) | Free | **Blocked** | `native/php-build/build_php_android.sh`, `native/php-build/verify_php_android.sh`, `native/php-build/CMakeLists.txt` | None (NDK absent) | Pinned PHP `8.4.29` (SHA-256) + SQLite `3.55.0` (SHA-256 & SHA3-256); shell syntax checked only. Not yet compiled or tested on device; `armeabi-v7a` and `x86_64` remain unverified |
+| WEB-001 | Embedded HTTP/1.1 Server (Localhost & LAN) | Free | Tested (JVM) | `server/http/OpenHostHttpServer.kt` | `HttpServerTest`, `PhpRuntimeTest` | Live socket GET, HEAD, 404, 503 (missing PHP), and stop lifecycle verified on JVM |
+| WEB-002 | Multi-Site & Custom Ports | Pro (Unlocked) | Implemented | `database/OpenHostDatabase.kt`, `server/http/SiteServerManager.kt` | Build verified | Unlimited sites in Room, independent port binding (manual device QA pending) |
+| WEB-003 | Range (`206`), HEAD, GZIP, CORS, ETag/Cache | Free/Pro | Tested (JVM, partial) | `server/http/OpenHostHttpServer.kt` | `HttpServerTest` | `206 Partial Content` and empty-body `HEAD` verified; GZIP/CORS/ETag await manual/expanded tests |
+| WEB-004 | Custom 404, SPA Fallback, Dir Listing, Live Reload | Free/Pro | Tested (JVM, partial) | `server/http/OpenHostHttpServer.kt` | `HttpServerTest` | Custom `404.html` verified; SPA fallback, directory listing, and live reload await device/expanded tests |
+| WEB-005 | Website Basic Auth Password Protection | Pro (Unlocked) | Tested (JVM) | `core/security/SecurityUtils.kt`, `server/http/OpenHostHttpServer.kt` | `HttpServerTest` | `401` unauthorized and `200` authorized with PBKDF2-HMAC-SHA256 verified |
+| TRANSFER-001 | Wi-Fi File Transfer Browser UI | Free | Implemented | `transfer/FileTransferHandler.kt` | Build verified | LAN upload/download HTML portal implemented (manual LAN device QA pending) |
+| TRANSFER-002 | QR Code, PIN Protection & Temp Expiry | Free/Pro | Implemented (Crypto Tested) | `transfer/QrCodeGenerator.kt`, `transfer/FileTransferHandler.kt` | `SecurityUtilsTest` | ZXing QR bitmap, HttpOnly cookie, expiry timer implemented; PBKDF2 PIN hashing tested |
+| DROP-001 | Browser File Drop & Incoming Inbox | Pro (Unlocked) | Implemented (Sanitization Tested) | `filedrop/FileDropHandler.kt` | `SecurityUtilsTest` | Filename sanitization verified; Room inbox integration awaits manual LAN QA |
+| SQLITE-001 | SQLite Create/List/Tables/Rows/CRUD/Console | Free/Pro | Implemented | `database/SqliteManager.kt` | Build verified | Native Android `SQLiteDatabase`, parameterized writes (manual device QA pending) |
+| SQLITE-002 | SQLite SQL Dump Export & Script Import | Pro (Unlocked) | Implemented | `database/SqliteManager.kt` | Build verified | DDL + INSERT export & transactional SQL import (manual device QA pending) |
+| MYSQL-001 | External MySQL/MariaDB v10 TCP Client | Pro (Unlocked) | Implemented | `database/MysqlClient.kt` | Build verified | Pure-Kotlin TCP handshake, auth scramble, `COM_QUERY`, result-set parser (live server test pending) |
+| EDITOR-001 | Offline WebView Code Editor (8 Languages) | Free | Implemented | `assets/editor/index.html`, `feature/editor/CodeEditorScreen.kt` | Build verified | First-party zero-dependency tokenizer (PHP/HTML/CSS/JS/SQL/JSON/YAML/MD), undo/redo, find/replace, paging |
+| EDITOR-002 | Editor Version History & Restore | Pro (Unlocked) | Implemented | `database/OpenHostDatabase.kt`, `feature/editor/CodeEditorScreen.kt` | Build verified | Room snapshots on save with one-tap restore (manual device QA pending) |
+| REQUEST-001 | HTTP/Webhook Request Inspector | Pro (Unlocked) | Implemented (Redaction Tested) | `inspector/RequestInspectorStore.kt` | `SecurityUtilsTest` | Header/body redaction verified; cURL export and UI await manual QA |
+| SERVICE-001 | Foreground Server Service & Access Logs | Free | Implemented | `service/OpenHostServerService.kt` | Build verified | `dataSync` FGS type with `onTimeout()` shutdown handler, `START_NOT_STICKY`, Android 15+ 6h/24h cap notice; device test pending |
+| SECURITY-001 | Canonical Path Confinement & Redaction | Free | Tested (JVM) | `core/security/SecurityUtils.kt` | `SecurityUtilsTest` | `../`, `%2e%2e`, null-byte blocking, PBKDF2, Basic Auth decoding, and redaction verified |
+| I18N-001 | English & Bengali Full Localization | Free | Implemented | `res/values/strings.xml`, `res/values-bn/strings.xml` | `ExampleRobolectricTest` | Resource lookup builds cleanly; full Bengali UI/layout QA on device pending |
+
+Note: `PhpProcessExecutor.kt` and `PhpIniBuilder.kt` do **not** exist as separate files; their logic lives inside `app/src/main/java/com/example/runtime/php/PhpRuntimeManager.kt`.

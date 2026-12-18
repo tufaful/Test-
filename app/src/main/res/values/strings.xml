@@ -1,0 +1,191 @@
+<resources>
+    <string name="app_name">OpenHost</string>
+    <string name="tagline">Your Android. Your Server. No Limits.</string>
+
+    <!-- Navigation -->
+    <string name="nav_server">Server</string>
+    <string name="nav_sites">Sites</string>
+    <string name="nav_code">Code</string>
+    <string name="nav_data">Data</string>
+    <string name="nav_inspect">Inspect</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Server / Dashboard -->
+    <string name="status_online">Server Online</string>
+    <string name="status_offline">Server Stopped</string>
+    <string name="action_start">Start Server</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_copied">Copied to clipboard</string>
+    <string name="action_open_browser">Open</string>
+    <string name="action_qr">QR Code</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_add">Add</string>
+    <string name="action_close">Close</string>
+    <string name="action_run_php">Run PHP</string>
+    <string name="action_clear">Clear</string>
+    <string name="mode_localhost">Localhost Only</string>
+    <string name="mode_lan">LAN / Wi-Fi</string>
+    <string name="uptime_label">Uptime</string>
+    <string name="active_sites_label">Active Sites</string>
+    <string name="live_logs_title">Live Access Logs</string>
+    <string name="no_logs_yet">No HTTP requests yet. Start the server and open your local URL.</string>
+    <string name="quick_tools_title">Quick Tools</string>
+    <string name="php_runtime_ready">PHP %1$s Ready</string>
+    <string name="php_runtime_missing">PHP 8.4 Binary Not Bundled</string>
+    <string name="php_runtime_missing_desc">HTML, CSS, JS, SQLite, File Transfer, File Drop, and MySQL Client run natively. Run native/php-build/build_php_android.sh with NDK r27+ to enable PHP 8.4 execution.</string>
+    <string name="starter_projects_title">Starter Projects</string>
+    <string name="starter_json_api">JSON REST API</string>
+    <string name="starter_guestbook">SQLite Guestbook</string>
+
+    <!-- Foreground Notification -->
+    <string name="notification_channel_name">OpenHost Server</string>
+    <string name="notification_channel_desc">Shows active local server status and quick stop action</string>
+    <string name="notification_title">OpenHost Server Active</string>
+    <string name="notification_starting">Starting server…</string>
+    <string name="notification_timeout_title">Server paused by Android</string>
+    <string name="notification_timeout_desc">Android 15+ limits background dataSync sessions to 6 hours per 24h. Open OpenHost to start again.</string>
+
+    <!-- Sites, Wi-Fi Transfer & File Drop -->
+    <string name="tab_websites">Websites</string>
+    <string name="tab_transfer">Wi-Fi Transfer</string>
+    <string name="tab_file_drop">File Drop</string>
+    <string name="add_site_title">New Website</string>
+    <string name="edit_site_title">Edit Website</string>
+    <string name="site_name">Site Name</string>
+    <string name="site_port">Port (1024–65535)</string>
+    <string name="site_import_folder">Import Folder (SAF)</string>
+    <string name="opt_spa_fallback">SPA Fallback</string>
+    <string name="opt_dir_listing">Directory Listing</string>
+    <string name="opt_cors">CORS Headers</string>
+    <string name="opt_gzip">GZIP Compression</string>
+    <string name="opt_live_reload">Live Reload</string>
+    <string name="opt_basic_auth">Password Protection</string>
+    <string name="opt_username">Username</string>
+    <string name="opt_password">Password</string>
+    <string name="transfer_title">Wi-Fi File Transfer</string>
+    <string name="transfer_desc">Share selected files with any PC or browser on the same Wi-Fi network.</string>
+    <string name="transfer_pin_label">Session PIN (optional)</string>
+    <string name="transfer_set_pin">Save PIN</string>
+    <string name="transfer_clear_pin">Remove PIN</string>
+    <string name="transfer_temp_1h">Expire in 1 hour</string>
+    <string name="transfer_start">Start Transfer</string>
+    <string name="transfer_stop">Stop Transfer</string>
+    <string name="file_drop_title">File Drop Inbox</string>
+    <string name="file_drop_desc">Let nearby browsers send files straight into this device folder.</string>
+    <string name="file_drop_start">Start File Drop</string>
+    <string name="file_drop_stop">Stop File Drop</string>
+    <string name="file_drop_empty">No incoming files received yet.</string>
+
+    <!-- Code Editor -->
+    <string name="editor_find">Find</string>
+    <string name="editor_replace">Replace</string>
+    <string name="editor_history">History</string>
+    <string name="editor_saved">Saved &amp; snapshot recorded</string>
+    <string name="editor_output">PHP Output</string>
+    <string name="editor_new_file">New File</string>
+    <string name="editor_restore">Restore</string>
+    <string name="editor_no_history">No saved versions for this file yet.</string>
+    <string name="editor_page_label">Page %1$d / %2$d</string>
+
+    <!-- Database -->
+    <string name="db_sqlite">SQLite</string>
+    <string name="db_mysql">MySQL / MariaDB</string>
+    <string name="db_create">Create Database</string>
+    <string name="db_name_hint">database.sqlite</string>
+    <string name="db_run_sql">Run SQL</string>
+    <string name="db_export_sql">Export SQL</string>
+    <string name="db_import_sql">Import SQL</string>
+    <string name="db_tables">Tables</string>
+    <string name="db_rows">Rows</string>
+    <string name="db_add_row">Add Row</string>
+    <string name="mysql_client_note">Client-only connection to external MySQL or MariaDB servers.</string>
+    <string name="mysql_host">Host</string>
+    <string name="mysql_port">Port</string>
+    <string name="mysql_database">Database</string>
+    <string name="mysql_user">Username</string>
+    <string name="mysql_pass">Password (session only)</string>
+    <string name="mysql_tls">Use TLS</string>
+    <string name="mysql_test">Test Connection</string>
+
+    <!-- Request Inspector -->
+    <string name="inspect_empty">No requests captured yet. Incoming HTTP, webhook, and form requests appear here with secrets redacted.</string>
+    <string name="inspect_copy_curl">Copy cURL</string>
+    <string name="inspect_headers">Headers (Redacted)</string>
+    <string name="inspect_body">Body Preview</string>
+    <string name="inspect_search">Filter path or method…</string>
+
+    <!-- Settings -->
+    <string name="settings_language">Language</string>
+    <string name="settings_theme">Appearance</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_battery_title">Background Reliability</string>
+    <string name="settings_battery_desc">Android may pause background servers under battery saver mode. On Android 15+, background dataSync foreground sessions stop automatically after 6 hours in a 24-hour window; reopening OpenHost resets the timer.</string>
+    <string name="settings_battery_btn">Open Battery Settings</string>
+    <string name="settings_security_title">Security &amp; Privacy</string>
+    <string name="settings_security_desc">Localhost-only by default · PBKDF2-HMAC-SHA256 hashed PINs/passwords · Canonical path traversal protection · Redacted inspector logs · Zero telemetry or ads.</string>
+    <string name="settings_license_title">Open Source &amp; License</string>
+    <string name="settings_license_desc">OpenHost 1.0.0 · GNU GPL-3.0-or-later · All features unlocked with no ads or subscriptions.</string>
+
+    <!-- Additional Complete Feature Strings -->
+    <string name="action_refresh">Refresh</string>
+    <string name="action_back">Back</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_share">Share</string>
+    <string name="action_export_file">Save File</string>
+    <string name="action_prev">Prev</string>
+    <string name="action_next">Next</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_redo">Redo</string>
+    <string name="action_clear_all">Clear All</string>
+    <string name="opt_custom_404">Custom 404 Page</string>
+    <string name="opt_cache_seconds">Cache-Control (seconds)</string>
+    <string name="opt_site_active">Site Active</string>
+    <string name="opt_site_lan">Allow LAN Access</string>
+    <string name="site_folder_selected">Folder selected</string>
+    <string name="site_protected">Protected</string>
+    <string name="transfer_port_label">Port</string>
+    <string name="transfer_expiry_label">Session Expiry</string>
+    <string name="transfer_expiry_off">Off</string>
+    <string name="transfer_shared_files">Shared Files (%1$d)</string>
+    <string name="transfer_no_files">No shared files yet. Import a folder or upload from a browser.</string>
+    <string name="file_drop_details">File Details</string>
+    <string name="file_drop_save_to">Save to Device</string>
+    <string name="file_drop_sender">Sender IP</string>
+    <string name="file_drop_mime">MIME Type</string>
+    <string name="file_drop_size">Size</string>
+    <string name="file_drop_sha256">SHA-256</string>
+    <string name="editor_native_fallback">Using native editor (WebView renderer reset).</string>
+    <string name="editor_retry_web">Retry Web Editor</string>
+    <string name="editor_readonly_large">Large file opened in read-only paged view.</string>
+    <string name="editor_encoding">Encoding</string>
+    <string name="editor_delete_file">Delete File</string>
+    <string name="editor_delete_confirm">Delete %1$s from workspace?</string>
+    <string name="editor_target_folder">Folder</string>
+    <string name="editor_save_note">Version Note (optional)</string>
+    <string name="db_delete">Delete Database</string>
+    <string name="db_delete_confirm">Permanently delete %1$s?</string>
+    <string name="db_edit_row">Edit Row</string>
+    <string name="db_schema">Schema</string>
+    <string name="db_console_label">SQL Console</string>
+    <string name="db_import_paste">Paste SQL Script</string>
+    <string name="db_import_file">Import .sql File</string>
+    <string name="db_export_share">Share SQL Dump</string>
+    <string name="db_export_file">Save .sql File</string>
+    <string name="db_rows_page">Rows %1$d–%2$d of %3$d</string>
+    <string name="mysql_delete_profile">Delete Profile</string>
+    <string name="inspect_query">Query String (Redacted)</string>
+    <string name="inspect_content_type">Content-Type</string>
+    <string name="inspect_export_all">Export All</string>
+    <string name="inspect_filter_all">All</string>
+    <string name="diagnostics_title">Server Diagnostics</string>
+    <string name="diagnostics_local_ip">Local IP</string>
+    <string name="diagnostics_workspace_size">Workspace Size</string>
+    <string name="diagnostics_android_api">Android API</string>
+    <string name="diagnostics_active_ports">Active Ports</string>
+    <string name="dashboard_sites_status">Site Status</string>
+</resources>

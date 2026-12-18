@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>OpenHost Code Editor</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --gutter: #111827;
+    --fg: #e2e8f0;
+    --line-num: #475569;
+    --kw: #c084fc;
+    --str: #34d399;
+    --num: #fbbf24;
+    --com: #64748b;
+    --tag: #38bdf8;
+    --var: #fb7185;
+    --border: #1e293b;
+  }
+  body.light {
+    --bg: #ffffff;
+    --gutter: #f8fafc;
+    --fg: #0f172a;
+    --line-num: #94a3b8;
+    --kw: #7c3aed;
+    --str: #059669;
+    --num: #d97706;
+    --com: #64748b;
+    --tag: #0284c7;
+    --var: #e11d48;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg); color: var(--fg);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px; line-height: 1.55; overflow: hidden;
+  }
+  .editor-shell {
+    display: flex; width: 100%; height: 100%; overflow: hidden;
+  }
+  #gutter {
+    width: 44px; flex: 0 0 44px;
+    background: var(--gutter); color: var(--line-num);
+    border-right: 1px solid var(--border);
+    padding: 12px 6px 48px 4px;
+    text-align: right; user-select: none; overflow: hidden;
+    white-space: pre; font-size: 11px; line-height: 1.83;
+  }
+  .code-stage {
+    position: relative; flex: 1; height: 100%; overflow: auto;
+  }
+  #highlight, #input {
+    margin: 0; padding: 12px 14px 64px 12px;
+    font-family: inherit; font-size: 13px; line-height: 1.55;
+    tab-size: 2; white-space: pre; word-wrap: normal;
+    min-width: 100%; min-height: 100%;
+  }
+  #highlight {
+    pointer-events: none; color: var(--fg);
+  }
+  #input {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: transparent; color: transparent; caret-color: #2dd4bf;
+    border: 0; outline: none; resize: none; overflow: hidden;
+    -webkit-text-fill-color: transparent;
+  }
+  .kw { color: var(--kw); font-weight: 600; }
+  .str { color: var(--str); }
+  .num { color: var(--num); }
+  .com { color: var(--com); font-style: italic; }
+  .tag { color: var(--tag); }
+  .var { color: var(--var); }
+</style>
+</head>
+<body>
+<div class="editor-shell">
+  <div id="gutter">1</div>
+  <div class="code-stage" id="stage">
+    <pre id="highlight" aria-hidden="true"></pre>
+    <textarea id="input" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>
+  </div>
+</div>
+<script>
+(function() {
+  var input = document.getElementById('input');
+  var hl = document.getElementById('highlight');
+  var gutter = document.getElementById('gutter');
+  var stage = document.getElementById('stage');
+  var currentLang = 'html';
+  var undoStack = [''];
+  var redoStack = [];
+  var lastSnapshot = '';
+  var suppressNotify = false;
+
+  function esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function highlightCode(raw, lang) {
+    if (raw.length > 20000) {
+      return esc(raw);
+    }
+    var out = '';
+    if (lang === 'html' || lang === 'xml') {
+      var htmlRe = /(<!--[\s\S]*?-->)|(<\/?[a-zA-Z0-9\-]+)|("[^"]*"|'[^']*')/g;
+      return esc(raw).replace(/(&lt;!--[\s\S]*?--&gt;)|(&lt;\/?[a-zA-Z0-9\-]+)|("[^"]*"|'[^']*')/g, function(m, com, tag, str) {
+        if (com) return '<span class="com">' + com + '</span>';
+        if (tag) return '<span class="tag">' + tag + '</span>';
+        if (str) return '<span class="str">' + str + '</span>';
+        return m;
+      });
+    }
+    if (lang === 'json') {
+      return esc(raw).replace(/("(?:\\.|[^"\\])*")\s*:|("(?:\\.|[^"\\])*")|\b(true|false|null)\b|\b(-?\d+(?:\.\d+)?)\b/g, function(m, key, str, kw, num) {
+        if (key) return '<span class="tag">' + key + '</span>:';
+        if (str) return '<span class="str">' + str + '</span>';
+        if (kw) return '<span class="kw">' + kw + '</span>';
+        if (num) return '<span class="num">' + num + '</span>';
+        return m;
+      });
+    }
+    if (lang === 'yaml' || lang === 'yml') {
+      return esc(raw).replace(/(#[^\n]*)|^(\s*[a-zA-Z0-9_\-]+):|('[^']*'|"[^"]*")|\b(true|false|null|\d+)\b/gm, function(m, com, key, str, kw) {
+        if (com) return '<span class="com">' + com + '</span>';
+        if (key) return '<span class="tag">' + key + '</span>:';
+        if (str) return '<span class="str">' + str + '</span>';
+        if (kw) return '<span class="num">' + kw + '</span>';
+        return m;
+      });
+    }
+    if (lang === 'md' || lang === 'markdown') {
+      return esc(raw).replace(/^(#{1,6}\s+.*)$|(`[^`]+`)|(\*\*[^*]+\*\*)|(\[[^\]]+\]\([^)]+\))/gm, function(m, hdr, code, bold, link) {
+        if (hdr) return '<span class="kw">' + hdr + '</span>';
+        if (code) return '<span class="str">' + code + '</span>';
+        if (bold) return '<span class="tag">' + bold + '</span>';
+        if (link) return '<span class="num">' + link + '</span>';
+        return m;
+      });
+    }
+    if (lang === 'sql') {
+      return esc(raw).replace(/(--[^\n]*)|('(?:''|[^'])*')|\b(SELECT|FROM|WHERE|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|DROP|ALTER|PRIMARY|KEY|INTEGER|TEXT|REAL|BLOB|NOT|NULL|ORDER|BY|LIMIT|OFFSET|JOIN|LEFT|INNER|ON|GROUP|HAVING|AND|OR|AS|IF|EXISTS|AUTOINCREMENT|BEGIN|COMMIT|ROLLBACK|TRANSACTION|PRAGMA|UNION|DISTINCT|COUNT|INDEX)\b|\b(\d+(?:\.\d+)?)\b/gi, function(m, com, str, kw, num) {
+        if (com) return '<span class="com">' + com + '</span>';
+        if (str) return '<span class="str">' + str + '</span>';
+        if (kw) return '<span class="kw">' + kw + '</span>';
+        if (num) return '<span class="num">' + num + '</span>';
+        return m;
+      });
+    }
+    // Single-pass tokenizer for PHP / JS / CSS so URLs inside strings are never treated as // comments
+    var kwSet = lang === 'php'
+      ? /\b(php|echo|print|return|function|class|interface|trait|public|private|protected|if|else|elseif|foreach|for|while|do|switch|case|break|continue|new|try|catch|finally|throw|declare|strict_types|true|false|null|array|use|namespace|const|static|match|require|require_once|include|include_once|fn)\b/
+      : (lang === 'js' || lang === 'javascript' || lang === 'mjs')
+      ? /\b(const|let|var|function|return|if|else|for|while|do|switch|case|break|class|import|export|from|async|await|try|catch|finally|throw|new|true|false|null|undefined|typeof|instanceof)\b/
+      : null;
+
+    var codeEsc = esc(raw);
+    var re = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")|(\$[a-zA-Z_][a-zA-Z0-9_]*)|([a-zA-Z\-]+\s*:)|\b([a-zA-Z_][a-zA-Z0-9_]*)\b|\b(\d+(?:\.\d+)?)\b/g;
+    out = codeEsc.replace(re, function(m, com, str, variable, prop, ident, num) {
+      if (com) return '<span class="com">' + com + '</span>';
+      if (str) return '<span class="str">' + str + '</span>';
+      if (variable && lang === 'php') return '<span class="var">' + variable + '</span>';
+      if (prop && lang === 'css') return '<span class="tag">' + prop + '</span>';
+      if (ident && kwSet && kwSet.test(ident)) return '<span class="kw">' + ident + '</span>';
+      if (num) return '<span class="num">' + num + '</span>';
+      return m;
+    });
+    return out;
+  }
+
+  function syncSizeAndRender() {
+    var val = input.value;
+    hl.innerHTML = highlightCode(val + '\n', currentLang);
+    var lines = val.split('\n').length;
+    var nums = '';
+    for (var i = 1; i <= lines; i++) nums += i + '\n';
+    gutter.textContent = nums;
+    var targetH = Math.max(stage.clientHeight || 0, (hl.scrollHeight || 0) + 48) + 'px';
+    var targetW = Math.max(stage.clientWidth || 0, (hl.scrollWidth || 0) + 24) + 'px';
+    if (input.style.height !== targetH) input.style.height = targetH;
+    if (input.style.width !== targetW) input.style.width = targetW;
+  }
+
+  function notifyCursor() {
+    if (!window.OpenHostEditorBridge || !window.OpenHostEditorBridge.onCursorChanged) return;
+    var pos = input.selectionStart || 0;
+    var before = input.value.slice(0, pos).split('\n');
+    try {
+      window.OpenHostEditorBridge.onCursorChanged(before.length, before[before.length - 1].length + 1);
+    } catch (e) {}
+  }
+
+  stage.addEventListener('scroll', function() {
+    gutter.scrollTop = stage.scrollTop;
+  });
+
+  input.addEventListener('keydown', function(ev) {
+    if (ev.key === 'Tab') {
+      ev.preventDefault();
+      var start = input.selectionStart;
+      var end = input.selectionEnd;
+      input.value = input.value.substring(0, start) + '  ' + input.value.substring(end);
+      input.selectionStart = input.selectionEnd = start + 2;
+      input.dispatchEvent(new Event('input'));
+    }
+  });
+
+  input.addEventListener('click', notifyCursor);
+  input.addEventListener('keyup', notifyCursor);
+
+  input.addEventListener('input', function() {
+    if (input.value !== lastSnapshot) {
+      undoStack.push(input.value);
+      if (undoStack.length > 40) undoStack.shift();
+      redoStack = [];
+      lastSnapshot = input.value;
+    }
+    syncSizeAndRender();
+    notifyCursor();
+    if (!suppressNotify && window.OpenHostEditorBridge) {
+      try { window.OpenHostEditorBridge.onContentChanged(input.value); } catch (e) {}
+    }
+  });
+
+  window.OpenHostEditor = {
+    setContent: function(text, lang, isDark) {
+      suppressNotify = true;
+      currentLang = (lang || 'html').toLowerCase();
+      document.body.className = isDark ? '' : 'light';
+      input.value = text || '';
+      lastSnapshot = input.value;
+      undoStack = [input.value];
+      redoStack = [];
+      syncSizeAndRender();
+      suppressNotify = false;
+    },
+    setTheme: function(isDark) {
+      document.body.className = isDark ? '' : 'light';
+    },
+    getContent: function() { return input.value; },
+    undo: function() {
+      if (undoStack.length > 1) {
+        redoStack.push(undoStack.pop());
+        input.value = undoStack[undoStack.length - 1];
+        lastSnapshot = input.value;
+        syncSizeAndRender();
+        notifyCursor();
+        if (window.OpenHostEditorBridge) {
+          try { window.OpenHostEditorBridge.onContentChanged(input.value); } catch (e) {}
+        }
+      }
+    },
+    redo: function() {
+      if (redoStack.length > 0) {
+        var next = redoStack.pop();
+        undoStack.push(next);
+        input.value = next;
+        lastSnapshot = input.value;
+        syncSizeAndRender();
+        notifyCursor();
+        if (window.OpenHostEditorBridge) {
+          try { window.OpenHostEditorBridge.onContentChanged(input.value); } catch (e) {}
+        }
+      }
+    },
+    findNext: function(query) {
+      if (!query) return false;
+      var pos = input.value.indexOf(query, input.selectionEnd || 0);
+      if (pos < 0) pos = input.value.indexOf(query, 0);
+      if (pos < 0) return false;
+      input.focus();
+      input.setSelectionRange(pos, pos + query.length);
+      notifyCursor();
+      return true;
+    },
+    replaceAll: function(query, replacement) {
+      if (!query) return 0;
+      var parts = input.value.split(query);
+      var count = parts.length - 1;
+      if (count > 0) {
+        input.value = parts.join(replacement);
+        undoStack.push(input.value);
+        if (undoStack.length > 40) undoStack.shift();
+        redoStack = [];
+        lastSnapshot = input.value;
+        syncSizeAndRender();
+        notifyCursor();
+        if (window.OpenHostEditorBridge) {
+          try { window.OpenHostEditorBridge.onContentChanged(input.value); } catch (e) {}
+        }
+      }
+      return count;
+    }
+  };
+  syncSizeAndRender();
+})();
+</script>
+</body>
+</html>

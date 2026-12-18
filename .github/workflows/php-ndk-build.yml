@@ -1,0 +1,131 @@
+name: OpenHost PHP 8.4 Native Build (NDK r27)
+
+# Manual dispatch workflow so normal code pushes never fail or consume long runner minutes.
+# Run from GitHub -> Actions -> "OpenHost PHP 8.4 Native Build (NDK r27)" -> Run workflow.
+# Start with arm64-v8a first; only add armeabi-v7a or x86_64 after verifying each on hardware.
+on:
+  workflow_dispatch:
+    inputs:
+      abis:
+        description: "Space-separated ABIs to build (recommended: arm64-v8a)"
+        required: false
+        default: "arm64-v8a"
+      api_level:
+        description: "Android NDK API level (must be >= 26)"
+        required: false
+        default: "26"
+      build_apk_with_php:
+        description: "Also compile Debug APK packaging the built PHP native binaries"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build-php-native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NDK_VERSION: "27.2.12479018"
+      RELEASE_BUILD: "1"
+      # Pinned official upstream checksums (matching native/php-build/build_php_android.sh):
+      PHP_VERSION: "8.4.29"
+      PHP_SHA256: "f9b561a9990affaf48d0bec376a6b8c15c3324db0eac178b2a90a31bd285db47"
+      SQLITE_YEAR: "2026"
+      SQLITE_VERSION: "3.55.0"
+      SQLITE_VERSION_NUM: "3550000"
+      SQLITE_SHA3_256: "d1ae05ff834bde94ce8d795034d3727ea12fae09711b96703539ba580b824214"
+      SQLITE_SHA256: "c3408626159420e3096ff78825648787eb92e3e1250ecbae1ea096cfeb1fd782"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install native build prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            curl tar xz-utils unzip make bison re2c autoconf automake libtool \
+            pkg-config python3 binutils
+
+      - name: Cache PHP & SQLite verified source archives
+        uses: actions/cache@v4
+        with:
+          path: native/php-build/.work/*.tar.xz
+          key: php-src-${{ env.PHP_VERSION }}-${{ env.PHP_SHA256 }}
+
+      - name: Setup Android SDK & NDK r27
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android NDK ${{ env.NDK_VERSION }}
+        run: sdkmanager "ndk;${NDK_VERSION}"
+
+      - name: Build PHP ${{ env.PHP_VERSION }} CLI & CGI binaries
+        env:
+          ABIS: ${{ github.event.inputs.abis || 'arm64-v8a' }}
+          API_LEVEL: ${{ github.event.inputs.api_level || '26' }}
+        run: |
+          export ANDROID_NDK_HOME="${ANDROID_SDK_ROOT}/ndk/${NDK_VERSION}"
+          chmod +x ./native/php-build/build_php_android.sh ./native/php-build/verify_php_android.sh
+          ./native/php-build/build_php_android.sh
+
+      - name: Verify ELF headers, DT_NEEDED, 16 KB alignment & SHA-256 checksums
+        env:
+          ABIS: ${{ github.event.inputs.abis || 'arm64-v8a' }}
+        run: |
+          export ANDROID_NDK_HOME="${ANDROID_SDK_ROOT}/ndk/${NDK_VERSION}"
+          ./native/php-build/verify_php_android.sh "${ABIS}"
+
+      - name: Summarize built artifacts & checksums
+        env:
+          ABIS: ${{ github.event.inputs.abis || 'arm64-v8a' }}
+        run: |
+          {
+            echo "## OpenHost PHP ${PHP_VERSION} Native Build Artifacts"
+            echo ""
+            for abi in ${ABIS}; do
+              echo "### ABI: \`${abi}\`"
+              echo '```json'
+              cat "app/src/main/jniLibs/${abi}/build-manifest.json"
+              echo '```'
+            done
+            echo "### Integration"
+            echo "Extract the uploaded artifact into \`app/src/main/jniLibs/\`, then build with:"
+            echo "\`./gradlew :app:assembleDebug -Popenhost.abis=\"$(echo "${ABIS}" | tr ' ' ',')\"\`"
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Upload built native binaries & build-manifest.json
+        uses: actions/upload-artifact@v4
+        with:
+          name: openhost-php-native-${{ env.PHP_VERSION }}-${{ github.event.inputs.abis || 'arm64-v8a' }}
+          path: app/src/main/jniLibs/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Setup JDK 21 (optional APK build)
+        if: ${{ github.event.inputs.build_apk_with_php }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - name: Build Debug APK with bundled PHP binaries (optional)
+        if: ${{ github.event.inputs.build_apk_with_php }}
+        env:
+          ABIS: ${{ github.event.inputs.abis || 'arm64-v8a' }}
+        run: |
+          chmod +x ./gradlew
+          CSV_ABIS="$(echo "${ABIS}" | tr ' ' ',')"
+          ./gradlew :app:assembleDebug -Popenhost.abis="${CSV_ABIS}" --no-daemon
+
+      - name: Upload Debug APK with PHP runtime (optional)
+        if: ${{ github.event.inputs.build_apk_with_php }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: openhost-debug-apk-php-${{ env.PHP_VERSION }}
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14

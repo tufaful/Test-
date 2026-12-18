@@ -1,0 +1,30 @@
+; OpenHost Hardened Android PHP 8.4 Runtime Configuration
+[PHP]
+engine = On
+short_open_tag = Off
+expose_php = Off
+max_execution_time = 30
+max_input_time = 30
+memory_limit = 128M
+error_reporting = E_ALL
+display_errors = On
+display_startup_errors = On
+log_errors = On
+post_max_size = 32M
+upload_max_filesize = 32M
+file_uploads = On
+allow_url_fopen = Off
+allow_url_include = Off
+default_charset = "UTF-8"
+disable_functions = exec,passthru,shell_exec,system,proc_open,popen,pcntl_exec
+open_basedir = "{{OPEN_BASEDIR}}"
+
+[cgi]
+cgi.force_redirect = 1
+cgi.fix_pathinfo = 0
+cgi.rfc2616_headers = 0
+
+[Session]
+session.cookie_httponly = 1
+session.use_strict_mode = 1
+session.cookie_samesite = Lax
