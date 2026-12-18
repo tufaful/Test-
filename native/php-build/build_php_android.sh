@@ -148,6 +148,50 @@ if [[ ! -d "${PHP_SRC}" ]]; then
   tar -xf "${WORK_DIR}/${PHP_TAR}" -C "${WORK_DIR}"
 fi
 
+# Android Bionic (API 21+ / LP64) removes getdtablesize() from <unistd.h>, causing
+# ext/standard/php_fopen_wrapper.c to fail under Clang C99+ (-Wimplicit-function-declaration).
+# Map getdtablesize() to POSIX sysconf(_SC_OPEN_MAX) with RLIMIT_NOFILE fallback via main/php.h.
+PHP_H="${PHP_SRC}/main/php.h"
+if [[ ! -f "${PHP_H}" ]]; then
+  echo "ERROR: Expected ${PHP_H} in extracted PHP source." >&2
+  exit 1
+fi
+if ! grep -q 'openhost_android_getdtablesize' "${PHP_H}"; then
+  echo "==> Patching ${PHP_H} for Android Bionic getdtablesize() compatibility..."
+  awk '
+    !done && /^#[ \t]*include[ \t]+"zend\.h"/ {
+      print
+      print ""
+      print "/* Android Bionic omits getdtablesize() from <unistd.h>; map to sysconf(_SC_OPEN_MAX). */"
+      print "#if defined(__ANDROID__) && !defined(getdtablesize)"
+      print "# include <unistd.h>"
+      print "# include <sys/resource.h>"
+      print "static inline int openhost_android_getdtablesize(void) {"
+      print "    long max_fd = sysconf(_SC_OPEN_MAX);"
+      print "    if (max_fd > 0) {"
+      print "        return (int)max_fd;"
+      print "    }"
+      print "    struct rlimit rl;"
+      print "    if (getrlimit(RLIMIT_NOFILE, &rl) == 0 && rl.rlim_cur != RLIM_INFINITY && rl.rlim_cur > 0) {"
+      print "        return (int)rl.rlim_cur;"
+      print "    }"
+      print "    return 1024;"
+      print "}"
+      print "# define getdtablesize() openhost_android_getdtablesize()"
+      print "#endif"
+      done = 1
+      next
+    }
+    { print }
+    END {
+      if (!done) {
+        exit 2
+      }
+    }
+  ' "${PHP_H}" > "${PHP_H}.tmp"
+  mv "${PHP_H}.tmp" "${PHP_H}"
+fi
+
 # 2. Fetch & verify SQLite amalgamation BEFORE extraction (Android NDK sysroot does not ship sqlite3.h/libsqlite3)
 SQLITE_DIR_NAME="sqlite-amalgamation-${SQLITE_VERSION_NUM}"
 SQLITE_ZIP="${SQLITE_DIR_NAME}.zip"
@@ -261,12 +305,13 @@ EOF
     --with-zlib \
     --disable-opcache \
     --disable-phpdbg \
-    --disable-fiber-asm \
     --disable-rpath \
     --without-pear \
     --without-iconv \
     ac_cv_func_getaddrinfo=yes \
     ac_cv_func_fdatasync=yes \
+    ac_cv_func_malloc_0_nonnull=yes \
+    ac_cv_func_realloc_0_nonnull=yes \
     php_cv_cc_dashr=no
 
   # Android NDK Bionic (API 26) exports hidden/incomplete resolver symbols such as
