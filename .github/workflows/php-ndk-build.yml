@@ -1,9 +1,14 @@
 name: OpenHost PHP 8.4 Native Build (NDK r27)
 
-# Manual dispatch workflow so normal code pushes never fail or consume long runner minutes.
-# Run from GitHub -> Actions -> "OpenHost PHP 8.4 Native Build (NDK r27)" -> Run workflow.
+# Runs automatically on pushes to main that touch native/php-build/ or this workflow,
+# and can also be triggered manually from GitHub -> Actions -> Run workflow.
 # Start with arm64-v8a first; only add armeabi-v7a or x86_64 after verifying each on hardware.
 on:
+  push:
+    branches: [ main ]
+    paths:
+      - "native/php-build/**"
+      - ".github/workflows/php-ndk-build.yml"
   workflow_dispatch:
     inputs:
       abis:
@@ -119,7 +124,7 @@ jobs:
           retention-days: 30
 
       - name: Setup JDK 21 (optional APK build)
-        if: ${{ github.event.inputs.build_apk_with_php }}
+        if: ${{ github.event_name == 'push' || inputs.build_apk_with_php }}
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -127,7 +132,7 @@ jobs:
           cache: gradle
 
       - name: Ensure ephemeral CI debug keystore exists (optional APK build)
-        if: ${{ github.event.inputs.build_apk_with_php }}
+        if: ${{ github.event_name == 'push' || inputs.build_apk_with_php }}
         run: |
           if [ ! -f debug.keystore ]; then
             keytool -genkeypair -noprompt \
@@ -142,7 +147,7 @@ jobs:
           fi
 
       - name: Build Debug APK with bundled PHP binaries (optional)
-        if: ${{ github.event.inputs.build_apk_with_php }}
+        if: ${{ github.event_name == 'push' || inputs.build_apk_with_php }}
         env:
           ABIS: ${{ github.event.inputs.abis || 'arm64-v8a' }}
         run: |
@@ -151,7 +156,7 @@ jobs:
           ./gradlew :app:assembleDebug -Popenhost.abis="${CSV_ABIS}" --no-daemon
 
       - name: Upload Debug APK with PHP runtime (optional)
-        if: ${{ github.event.inputs.build_apk_with_php }}
+        if: ${{ github.event_name == 'push' || inputs.build_apk_with_php }}
         uses: actions/upload-artifact@v4
         with:
           name: openhost-debug-apk-php-${{ env.PHP_VERSION }}
