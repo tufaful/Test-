@@ -56,11 +56,23 @@ jobs:
           path: native/php-build/.work/*.tar.xz
           key: php-src-${{ env.PHP_VERSION }}-${{ env.PHP_SHA256 }}
 
-      - name: Setup Android SDK & NDK r27
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android NDK ${{ env.NDK_VERSION }}
-        run: sdkmanager "ndk;${NDK_VERSION}"
+      - name: Setup Android SDK & install NDK ${{ env.NDK_VERSION }}
+        run: |
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find "${SDK_ROOT}/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort -V | tail -n1 || true)"
+          fi
+          if [ -z "$SDKMANAGER" ] || [ ! -x "$SDKMANAGER" ]; then
+            echo "::error::Android sdkmanager not found under ${SDK_ROOT}"
+            exit 1
+          fi
+          echo "ANDROID_SDK_ROOT=${SDK_ROOT}" >> "${GITHUB_ENV}"
+          echo "ANDROID_HOME=${SDK_ROOT}" >> "${GITHUB_ENV}"
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          set -o pipefail
+          "$SDKMANAGER" --install "platform-tools" "ndk;${NDK_VERSION}"
 
       - name: Build PHP ${{ env.PHP_VERSION }} CLI & CGI binaries
         env:
@@ -94,12 +106,14 @@ jobs:
             echo "### Integration"
             echo "Extract the uploaded artifact into \`app/src/main/jniLibs/\`, then build with:"
             echo "\`./gradlew :app:assembleDebug -Popenhost.abis=\"$(echo "${ABIS}" | tr ' ' ',')\"\`"
+            SAFE_ABIS="$(echo "${ABIS}" | xargs | tr ' ' '-')"
+            echo "ARTIFACT_ABIS=${SAFE_ABIS}" >> "${GITHUB_ENV}"
           } >> "${GITHUB_STEP_SUMMARY}"
 
       - name: Upload built native binaries & build-manifest.json
         uses: actions/upload-artifact@v4
         with:
-          name: openhost-php-native-${{ env.PHP_VERSION }}-${{ github.event.inputs.abis || 'arm64-v8a' }}
+          name: openhost-php-native-${{ env.PHP_VERSION }}-${{ env.ARTIFACT_ABIS || 'arm64-v8a' }}
           path: app/src/main/jniLibs/
           if-no-files-found: error
           retention-days: 30
@@ -111,6 +125,21 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: gradle
+
+      - name: Ensure ephemeral CI debug keystore exists (optional APK build)
+        if: ${{ github.event.inputs.build_apk_with_php }}
+        run: |
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -noprompt \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
 
       - name: Build Debug APK with bundled PHP binaries (optional)
         if: ${{ github.event.inputs.build_apk_with_php }}
