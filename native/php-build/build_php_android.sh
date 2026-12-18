@@ -267,20 +267,50 @@ EOF
     --without-iconv \
     ac_cv_func_getaddrinfo=yes \
     ac_cv_func_fdatasync=yes \
-    ac_cv_func_res_nsearch=no \
-    ac_cv_func___res_nsearch=no \
-    ac_cv_func_res_ninit=no \
-    ac_cv_func___res_ninit=no \
-    ac_cv_func_res_ndestroy=no \
-    ac_cv_func___res_ndestroy=no \
-    ac_cv_func_dn_skipname=no \
-    ac_cv_func___dn_skipname=no \
-    ac_cv_func_res_search=no \
-    ac_cv_func___res_search=no \
-    ac_cv_func_dn_expand=no \
-    ac_cv_func___dn_expand=no \
-    ac_cv_func_dns_search=no \
     php_cv_cc_dashr=no
+
+  # Android NDK Bionic (API 26) exports hidden/incomplete resolver symbols such as
+  # __res_nsearch, __dn_skipname, res_search, and dn_expand in libc, causing PHP 8.4's
+  # PHP_CHECK_FUNC checks (which do not honor ac_cv_func_*=no) to enable resolver paths
+  # whose headers (struct __res_state, res_ninit, res_nsearch, res_nclose, dn_skipname)
+  # are missing in <resolv.h>. Disable those macros deterministically in php_config.h
+  # while keeping getaddrinfo/gethostbyname/gethostbyaddr enabled.
+  PHP_CONFIG_H="main/php_config.h"
+  if [[ ! -f "${PHP_CONFIG_H}" ]]; then
+    echo "ERROR: Expected ${PHP_CONFIG_H} after configure." >&2
+    exit 1
+  fi
+  DNS_DISABLE_MACROS=(
+    HAVE_RES_NSEARCH
+    HAVE___RES_NSEARCH
+    HAVE_RES_NINIT
+    HAVE___RES_NINIT
+    HAVE_RES_NDESTROY
+    HAVE___RES_NDESTROY
+    HAVE_RES_NCLOSE
+    HAVE___RES_NCLOSE
+    HAVE_RES_SEARCH
+    HAVE___RES_SEARCH
+    HAVE_DN_EXPAND
+    HAVE___DN_EXPAND
+    HAVE_DN_SKIPNAME
+    HAVE___DN_SKIPNAME
+    HAVE_DNS_SEARCH
+    HAVE___DNS_SEARCH
+    HAVE_DNS_SEARCH_FUNC
+    HAVE_FULL_DNS_FUNCS
+  )
+  for macro in "${DNS_DISABLE_MACROS[@]}"; do
+    sed -i -E "s|^#define[[:space:]]+${macro}([[:space:]].*)?$|/* #undef ${macro} */|" "${PHP_CONFIG_H}"
+  done
+  echo "==> DNS macros in ${PHP_CONFIG_H} after Android Bionic override:"
+  grep -E 'HAVE_.*(DNS|RES_|DN_)' "${PHP_CONFIG_H}" || true
+  for macro in "${DNS_DISABLE_MACROS[@]}"; do
+    if grep -qE "^#define[[:space:]]+${macro}([[:space:]]|$)" "${PHP_CONFIG_H}"; then
+      echo "ERROR: Failed to undefine ${macro} in ${PHP_CONFIG_H}." >&2
+      exit 1
+    fi
+  done
 
   make -j"${JOBS}"
 
