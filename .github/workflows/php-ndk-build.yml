@@ -47,7 +47,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            curl tar xz-utils unzip make bison re2c autoconf automake libtool \
+            curl tar xz-utils unzip make bison re2c autoconf automake libtool libtool-bin \
             pkg-config python3 binutils
 
       - name: Cache PHP & SQLite verified source archives
@@ -106,9 +106,9 @@ jobs:
             echo "### Integration"
             echo "Extract the uploaded artifact into \`app/src/main/jniLibs/\`, then build with:"
             echo "\`./gradlew :app:assembleDebug -Popenhost.abis=\"$(echo "${ABIS}" | tr ' ' ',')\"\`"
-            SAFE_ABIS="$(echo "${ABIS}" | xargs | tr ' ' '-')"
-            echo "ARTIFACT_ABIS=${SAFE_ABIS}" >> "${GITHUB_ENV}"
           } >> "${GITHUB_STEP_SUMMARY}"
+          SAFE_ABIS="$(echo "${ABIS}" | xargs | tr ' ' '-')"
+          echo "ARTIFACT_ABIS=${SAFE_ABIS}" >> "${GITHUB_ENV}"
 
       - name: Upload built native binaries & build-manifest.json
         uses: actions/upload-artifact@v4

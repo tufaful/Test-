@@ -47,7 +47,7 @@ require_tool() {
 }
 
 echo "==> Checking host build prerequisites..."
-for tool in curl tar xz make bison re2c autoconf automake libtool pkg-config sha256sum unzip; do
+for tool in curl tar xz make bison re2c autoconf automake libtoolize pkg-config sha256sum unzip; do
   require_tool "$tool"
 done
 
@@ -238,7 +238,8 @@ EOF
   export LDFLAGS="-pie -Wl,-z,max-page-size=16384 -L${PREFIX}/lib"
   export SQLITE_CFLAGS="-I${PREFIX}/include"
   export SQLITE_LIBS="-L${PREFIX}/lib -lsqlite3 -lm -ldl"
-  export ZLIB_CFLAGS=""
+  # Keep ZLIB_CFLAGS non-empty so pkg.m4 skips pkg-config lookup (NDK sysroot has no zlib.pc)
+  export ZLIB_CFLAGS=" "
   export ZLIB_LIBS="-lz"
 
   pushd "${BUILD_DIR}" >/dev/null
