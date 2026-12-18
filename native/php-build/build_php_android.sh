@@ -253,7 +253,6 @@ EOF
     --enable-filter \
     --enable-session \
     --enable-tokenizer \
-    --enable-json \
     --enable-mbstring \
     --disable-mbregex \
     --with-sqlite3 \
@@ -268,6 +267,19 @@ EOF
     --without-iconv \
     ac_cv_func_getaddrinfo=yes \
     ac_cv_func_fdatasync=yes \
+    ac_cv_func_res_nsearch=no \
+    ac_cv_func___res_nsearch=no \
+    ac_cv_func_res_ninit=no \
+    ac_cv_func___res_ninit=no \
+    ac_cv_func_res_ndestroy=no \
+    ac_cv_func___res_ndestroy=no \
+    ac_cv_func_dn_skipname=no \
+    ac_cv_func___dn_skipname=no \
+    ac_cv_func_res_search=no \
+    ac_cv_func___res_search=no \
+    ac_cv_func_dn_expand=no \
+    ac_cv_func___dn_expand=no \
+    ac_cv_func_dns_search=no \
     php_cv_cc_dashr=no
 
   make -j"${JOBS}"
